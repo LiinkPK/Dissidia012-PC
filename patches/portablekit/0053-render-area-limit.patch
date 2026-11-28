@@ -1,0 +1,129 @@
+From bf59247ebbac4d43b22bddabd4ee4960100b487e Mon Sep 17 00:00:00 2001
+From: x <x@x>
+Date: Sun, 29 Nov 2026 00:17:31 +0100
+Subject: [PATCH] Render area limit: a merged pass loads and stores only the
+ rectangle its draws reached (NO_RENDER_AREA turns it off)
+
+---
+ host/gpu/vulkan_renderer.cpp | 49 +++++++++++++++++++++++++++++++++---
+ 1 file changed, 45 insertions(+), 4 deletions(-)
+
+diff --git a/host/gpu/vulkan_renderer.cpp b/host/gpu/vulkan_renderer.cpp
+index c6d999d..454a514 100644
+--- a/host/gpu/vulkan_renderer.cpp
++++ b/host/gpu/vulkan_renderer.cpp
+@@ -2109,10 +2109,7 @@ struct VulkanRenderer::Impl {
+             vkCmdSetBlendConstants(command_buffer, state.blend.data());
+         if (!state_known || std::memcmp(&state.scissor, &recorded.scissor, sizeof(VkRect2D)) != 0)
+             vkCmdSetScissor(command_buffer, 0u, 1u, &state.scissor);
+-        pass_area[0] = std::min(pass_area[0], state.scissor.offset.x);
+-        pass_area[1] = std::min(pass_area[1], state.scissor.offset.y);
+-        pass_area[2] = std::max(pass_area[2], state.scissor.offset.x + static_cast<std::int32_t>(state.scissor.extent.width));
+-        pass_area[3] = std::max(pass_area[3], state.scissor.offset.y + static_cast<std::int32_t>(state.scissor.extent.height));
++        pass_area_include(state.scissor);
+         if (state.pipeline != bound_pipeline) {
+             vkCmdBindPipeline(command_buffer, VK_PIPELINE_BIND_POINT_GRAPHICS, state.pipeline);
+             bound_pipeline = state.pipeline;
+@@ -2953,6 +2950,8 @@ struct VulkanRenderer::Impl {
+         VkExtent2D area{};  // the render area; 0: the targets' size
+         bool merged{};      // run inside an earlier pass of the same target
+         bool depth_dead{};  // the target's depth is not stored after this pass (depth discard)
++        bool area_known{};  // area_rect holds what the pass's draws reached (x1, y1, x2, y2)
++        std::int32_t area_rect[4]{};
+     };
+     bool pass_merge{};
+     bool segmenting{};
+@@ -2976,6 +2975,19 @@ struct VulkanRenderer::Impl {
+     // The rectangle the scissors of the draws of the pass in progress cover (TRACE_PASSES): how much of the target a render area
+     // limited to the drawn part would load and store.
+     std::int32_t pass_area[4]{0x7fffffff, 0x7fffffff, 0, 0};
++    // The render area limit (as PPSSPP does it): a pass loads and stores only the rectangle its draws reached. Every draw's scissor is
++    // folded in here; anything that touches the whole target (a full clear) calls pass_area_full().
++    void pass_area_include(const VkRect2D &rect) {
++        pass_area[0] = std::min(pass_area[0], rect.offset.x);
++        pass_area[1] = std::min(pass_area[1], rect.offset.y);
++        pass_area[2] = std::max(pass_area[2], rect.offset.x + static_cast<std::int32_t>(rect.extent.width));
++        pass_area[3] = std::max(pass_area[3], rect.offset.y + static_cast<std::int32_t>(rect.extent.height));
++    }
++    void pass_area_full() {
++        pass_area[0] = pass_area[1] = 0;
++        pass_area[2] = static_cast<std::int32_t>(target_extent.width);
++        pass_area[3] = static_cast<std::int32_t>(target_extent.height);
++    }
+     VkPipeline pipeline_for(const PipelineKey &key);
+     Texture &texture_for(const GuestMemory &memory, const DrawCall &call);
+     void trace_framebuffer_texture(const DrawCall &call);
+@@ -5202,6 +5214,16 @@ void VulkanRenderer::Impl::end_pass() {
+     flush_group();
+     if (!pass_active) return;
+     if (segmenting) {
++        if (!segments.empty() && segments.back().pass && pass_area[2] > pass_area[0] && pass_area[3] > pass_area[1]) {
++            segments.back().area_known = true;
++            for (int k = 0; k < 4; ++k) segments.back().area_rect[k] = pass_area[k];
++            // A pass that starts by clearing the whole target does not load it: all of it is this pass's.
++            if ((segments.back().overwritten & 3u) != 0u) {
++                segments.back().area_rect[0] = segments.back().area_rect[1] = 0;
++                segments.back().area_rect[2] = static_cast<std::int32_t>(target_extent.width);
++                segments.back().area_rect[3] = static_cast<std::int32_t>(target_extent.height);
++            }
++        }
+         vkEndCommandBuffer(command_buffer);
+         open_segment(false, 0u, VK_NULL_HANDLE, VK_NULL_HANDLE, 0u);
+     } else {
+@@ -5340,6 +5362,8 @@ void VulkanRenderer::Impl::flush_segments() {
+         run.clear();
+         run.push_back(segment.commands);
+         bool depth_dead = segment.depth_dead;
++        bool area_ok = segment.area_known;
++        std::int32_t area[4] = {segment.area_rect[0], segment.area_rect[1], segment.area_rect[2], segment.area_rect[3]};
+         for (std::size_t j = i + 1; j < segments.size(); ++j) {
+             const Segment &next = segments[j];
+             if (!next.pass) {
+@@ -5349,6 +5373,13 @@ void VulkanRenderer::Impl::flush_segments() {
+             if (next.merged && next.target == segment.target) {
+                 run.push_back(next.commands);
+                 depth_dead = next.depth_dead;  // the run ends with the last pass: its answer is the one that counts
++                area_ok = area_ok && next.area_known;
++                if (area_ok) {
++                    area[0] = std::min(area[0], next.area_rect[0]);
++                    area[1] = std::min(area[1], next.area_rect[1]);
++                    area[2] = std::max(area[2], next.area_rect[2]);
++                    area[3] = std::max(area[3], next.area_rect[3]);
++                }
+             }
+         }
+         VkRenderPassBeginInfo pass{VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO};
+@@ -5359,6 +5390,14 @@ void VulkanRenderer::Impl::flush_segments() {
+         }
+         pass.framebuffer = segment.framebuffer;
+         pass.renderArea = {{0, 0}, segment.area.width != 0u ? segment.area : target_extent};
++        static const bool limit_area = portablekit::env("NO_RENDER_AREA") == nullptr;  // on by default
++        if (limit_area && area_ok && segment.area.width == 0u && target_extent.width > 32u && target_extent.height > 32u) {
++            const std::int32_t x1 = std::clamp(area[0], 0, static_cast<std::int32_t>(target_extent.width));
++            const std::int32_t y1 = std::clamp(area[1], 0, static_cast<std::int32_t>(target_extent.height));
++            const std::int32_t x2 = std::clamp(area[2], x1, static_cast<std::int32_t>(target_extent.width));
++            const std::int32_t y2 = std::clamp(area[3], y1, static_cast<std::int32_t>(target_extent.height));
++            if (x2 > x1 && y2 > y1) pass.renderArea = {{x1, y1}, {static_cast<std::uint32_t>(x2 - x1), static_cast<std::uint32_t>(y2 - y1)}};
++        }
+         vkCmdBeginRenderPass(primary_commands, &pass, VK_SUBPASS_CONTENTS_SECONDARY_COMMAND_BUFFERS);
+         vkCmdExecuteCommands(primary_commands, static_cast<std::uint32_t>(run.size()), run.data());
+         vkCmdEndRenderPass(primary_commands);
+@@ -7490,6 +7529,7 @@ void VulkanRenderer::Impl::copy_alpha_to_stencil(Target &target) {
+     clear.aspectMask = VK_IMAGE_ASPECT_STENCIL_BIT;
+     clear.clearValue.depthStencil = {0.0f, 0u};
+     const VkClearRect whole{{{0, 0}, target_extent}, 0u, 1u};
++    pass_area_full();
+     vkCmdClearAttachments(command_buffer, 1u, &clear, 1u, &whole);
+     for (const StencilPlane &plane : planes) {
+         PipelineKey key{};
+@@ -11172,6 +11212,7 @@ void VulkanRenderer::submit(const DrawCall &call, const GuestMemory &memory) {
+     vkCmdSetViewport(impl.command_buffer, 0u, 1u, &vk_viewport);
+     vkCmdSetBlendConstants(impl.command_buffer, blend_constants.data());
+     vkCmdSetScissor(impl.command_buffer, 0u, 1u, &vk_scissor);
++    impl.pass_area_include(vk_scissor);
+ 
+     if (pipeline != impl.bound_pipeline) {
+         vkCmdBindPipeline(impl.command_buffer, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline);
+-- 
+2.54.0.windows.1
+
