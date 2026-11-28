@@ -1,0 +1,35 @@
+From 298585f53cd1e96589a7bbb45b3c382fafd25fc4 Mon Sep 17 00:00:00 2001
+From: x <x@x>
+Date: Sun, 29 Nov 2026 00:10:30 +0100
+Subject: [PATCH] Pass merge and depth discard are on by default
+ (NO_PASS_MERGE, NO_DEPTH_DISCARD turn them off)
+
+---
+ host/gpu/vulkan_renderer.cpp | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/host/gpu/vulkan_renderer.cpp b/host/gpu/vulkan_renderer.cpp
+index bc72ae7..c6d999d 100644
+--- a/host/gpu/vulkan_renderer.cpp
++++ b/host/gpu/vulkan_renderer.cpp
+@@ -5218,7 +5218,7 @@ void VulkanRenderer::Impl::end_pass() {
+ // Starts recording the frame's commands as segments (see Impl::Segment). `command_buffer` is then the segment being recorded
+ // into; the frame's own command buffer is `primary_commands`, which flush_segments() fills.
+ void VulkanRenderer::Impl::start_segments() {
+-    static const bool wanted = portablekit::env("PASS_MERGE") != nullptr;
++    static const bool wanted = portablekit::env("NO_PASS_MERGE") == nullptr;  // on by default; <prefix>_NO_PASS_MERGE turns it off
+     pass_merge = wanted;
+     if (!pass_merge || interpolating || segmenting) return;
+     primary_commands = command_buffer;
+@@ -5270,7 +5270,7 @@ void VulkanRenderer::Impl::open_segment(bool pass, std::uint32_t target, VkRende
+ // no pass of the frame reads it back. A target whose first pass does not clear the depth after a frame that left it unstored has
+ // guessed wrong: it is stored again for ten seconds. The stencil, the guest's alpha, is stored as always.
+ void VulkanRenderer::Impl::decide_depth_discard() {
+-    static const bool wanted = portablekit::env("DEPTH_DISCARD") != nullptr;
++    static const bool wanted = portablekit::env("NO_DEPTH_DISCARD") == nullptr;  // on by default; <prefix>_NO_DEPTH_DISCARD turns it off
+     if (!wanted) return;
+     std::map<std::uint32_t, std::size_t> first, last;
+     for (std::size_t i = 0; i < segments.size(); ++i) {
+-- 
+2.54.0.windows.1
+
