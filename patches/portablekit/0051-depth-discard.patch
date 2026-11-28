@@ -1,0 +1,160 @@
+From e65cec64cb00a1269e40bd9e9f16398f98b4dd24 Mon Sep 17 00:00:00 2001
+From: x <x@x>
+Date: Sat, 28 Nov 2026 22:03:47 +0100
+Subject: [PATCH] DEPTH_DISCARD: the last pass into a target in a frame does
+ not store its depth when the target's passes keep starting with a full depth
+ clear (needs PASS_MERGE)
+
+---
+ host/gpu/vulkan_renderer.cpp | 67 ++++++++++++++++++++++++++++++++++--
+ 1 file changed, 64 insertions(+), 3 deletions(-)
+
+diff --git a/host/gpu/vulkan_renderer.cpp b/host/gpu/vulkan_renderer.cpp
+index ac22c25..bc72ae7 100644
+--- a/host/gpu/vulkan_renderer.cpp
++++ b/host/gpu/vulkan_renderer.cpp
+@@ -1642,6 +1642,12 @@ struct VulkanRenderer::Impl {
+     // several (double buffering, render to texture), and only the address passed
+     // to sceDisplaySetFrameBuf is shown.
+     struct Target {
++        // Depth discard (<prefix>_DEPTH_DISCARD): how many frames in a row the target's first pass began by clearing the whole depth, the
++        // last frame a depth copy touched it, and whether the last frame's final pass left its depth unstored.
++        std::uint32_t depth_clear_streak{};
++        std::uint64_t depth_copy_frame{};
++        std::uint64_t depth_cooldown_until{};
++        bool depth_left_unstored{};
+         VkImage color{};
+         VkDeviceMemory color_memory{};
+         VkImageView color_view{};
+@@ -1899,7 +1905,7 @@ struct VulkanRenderer::Impl {
+     // loaded, for a pass whose first draw is a clear that writes all of it:
+     // a tiled GPU then does not read the target from memory first.
+     // <prefix>_NO_CLEAR_LOAD always loads, as before.
+-    std::array<VkRenderPass, 4> discard_passes{};
++    std::array<VkRenderPass, 8> discard_passes{};  // by variant: bit 0 colour not loaded, bit 1 depth not loaded, bit 2 depth not stored
+     VkExtent2D target_extent{};
+ 
+     VkShaderModule vertex_shader{};
+@@ -2946,6 +2952,7 @@ struct VulkanRenderer::Impl {
+         std::uint32_t overwritten{};
+         VkExtent2D area{};  // the render area; 0: the targets' size
+         bool merged{};      // run inside an earlier pass of the same target
++        bool depth_dead{};  // the target's depth is not stored after this pass (depth discard)
+     };
+     bool pass_merge{};
+     bool segmenting{};
+@@ -2957,6 +2964,7 @@ struct VulkanRenderer::Impl {
+     void open_segment(bool pass, std::uint32_t target, VkRenderPass render_pass, VkFramebuffer framebuffer,
+                       std::uint32_t overwritten);
+     void flush_segments();
++    void decide_depth_discard();
+     void mark_segment_soft() {
+         if (segmenting && !segments.empty() && !segments.back().pass) segments.back().barrier = false;
+     }
+@@ -3536,10 +3544,11 @@ bool VulkanRenderer::initialize(const RendererConfig &config, std::string &error
+                error))
+         return false;
+     if (portablekit::env("NO_CLEAR_LOAD") == nullptr) {
+-        for (std::uint32_t variant = 1u; variant < 4u; ++variant) {
++        for (std::uint32_t variant = 1u; variant < 8u; ++variant) {
+             std::array<VkAttachmentDescription, 2> skipped = attachments;
+             if ((variant & 1u) != 0u) skipped[0].loadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
+             if ((variant & 2u) != 0u) skipped[1].loadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
++            if ((variant & 4u) != 0u) skipped[1].storeOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;  // the stencil (the guest's alpha) is still stored
+             VkRenderPassCreateInfo variant_info = render_pass_info;
+             variant_info.pAttachments = skipped.data();
+             if (vkCreateRenderPass(impl.device, &variant_info, nullptr, &impl.discard_passes[variant]) != VK_SUCCESS)
+@@ -5256,6 +5265,47 @@ void VulkanRenderer::Impl::open_segment(bool pass, std::uint32_t target, VkRende
+     command_buffer = commands;
+ }
+ 
++// Depth discard: the depth of a target is not stored after the last pass into it in a frame when its first pass of each of the last
++// frames began by clearing the whole depth (so the next frame will not read what this one leaves), nothing copied its depth lately and
++// no pass of the frame reads it back. A target whose first pass does not clear the depth after a frame that left it unstored has
++// guessed wrong: it is stored again for ten seconds. The stencil, the guest's alpha, is stored as always.
++void VulkanRenderer::Impl::decide_depth_discard() {
++    static const bool wanted = portablekit::env("DEPTH_DISCARD") != nullptr;
++    if (!wanted) return;
++    std::map<std::uint32_t, std::size_t> first, last;
++    for (std::size_t i = 0; i < segments.size(); ++i) {
++        if (!segments[i].pass) continue;
++        first.try_emplace(segments[i].target, i);
++        last[segments[i].target] = i;
++    }
++    for (const auto &[address, last_index] : last) {
++        const auto found = targets.find(address);
++        if (found == targets.end()) continue;
++        Target &target = found->second;
++        const bool clears = (segments[first[address]].overwritten & 2u) != 0u;
++        if (target.depth_left_unstored && !clears) {
++            target.depth_clear_streak = 0u;
++            target.depth_cooldown_until = frames + 600u;
++            static bool told = false;
++            if (!told) {
++                told = true;
++                std::cout << "[render] depth discard guessed wrong for target 0x" << std::hex << address << std::dec
++                          << ": its depth is stored again for a while\n";
++            }
++        } else if (clears) {
++            ++target.depth_clear_streak;
++        } else {
++            target.depth_clear_streak = 0u;
++        }
++        target.depth_left_unstored = false;
++        if (target.depth_clear_streak >= 8u && frames >= target.depth_cooldown_until &&
++            frames > target.depth_copy_frame + 120u) {
++            segments[last_index].depth_dead = true;
++            target.depth_left_unstored = true;
++        }
++    }
++}
++
+ // Ends the segments and records them into the frame's command buffer, merging passes (see Impl::Segment). Afterwards
+ // `command_buffer` is the frame's own again.
+ void VulkanRenderer::Impl::flush_segments() {
+@@ -5278,6 +5328,7 @@ void VulkanRenderer::Impl::flush_segments() {
+             if (next.target == head.target) next.merged = true;
+         }
+     }
++    decide_depth_discard();
+     std::vector<VkCommandBuffer> run;
+     for (std::size_t i = 0; i < segments.size(); ++i) {
+         const Segment &segment = segments[i];
+@@ -5288,16 +5339,24 @@ void VulkanRenderer::Impl::flush_segments() {
+         if (segment.merged) continue;
+         run.clear();
+         run.push_back(segment.commands);
++        bool depth_dead = segment.depth_dead;
+         for (std::size_t j = i + 1; j < segments.size(); ++j) {
+             const Segment &next = segments[j];
+             if (!next.pass) {
+                 if (next.barrier) break;
+                 continue;
+             }
+-            if (next.merged && next.target == segment.target) run.push_back(next.commands);
++            if (next.merged && next.target == segment.target) {
++                run.push_back(next.commands);
++                depth_dead = next.depth_dead;  // the run ends with the last pass: its answer is the one that counts
++            }
+         }
+         VkRenderPassBeginInfo pass{VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO};
+         pass.renderPass = segment.render_pass;
++        if (depth_dead && segment.render_pass != VK_NULL_HANDLE) {
++            const std::uint32_t variant = (segment.overwritten & 3u) | 4u;
++            if (discard_passes[variant] != VK_NULL_HANDLE) pass.renderPass = discard_passes[variant];
++        }
+         pass.framebuffer = segment.framebuffer;
+         pass.renderArea = {{0, 0}, segment.area.width != 0u ? segment.area : target_extent};
+         vkCmdBeginRenderPass(primary_commands, &pass, VK_SUBPASS_CONTENTS_SECONDARY_COMMAND_BUFFERS);
+@@ -7466,6 +7525,8 @@ void VulkanRenderer::Impl::share_depth(Target &target, std::uint32_t address, st
+     if (holder == targets.end() || !holder->second.initialized) return;
+     last_pass_note = "depth share";
+     end_pass();
++    holder->second.depth_copy_frame = frames;
++    target.depth_copy_frame = frames;
+     initialize_layouts(command_buffer, target);
+     transition(command_buffer, holder->second.depth, VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL,
+                VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, depth_aspect());
+-- 
+2.54.0.windows.1
+
