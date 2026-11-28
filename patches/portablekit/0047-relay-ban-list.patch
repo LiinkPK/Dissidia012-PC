@@ -1,17 +1,17 @@
-From 212603701d13d53ba239a4018c01786f0bfcf728 Mon Sep 17 00:00:00 2001
+From 6e6fea4e9a8484dec237e4bb90add4b634acceb6 Mon Sep 17 00:00:00 2001
 From: x <x@x>
 Date: Sat, 28 Nov 2026 15:13:22 +0100
 Subject: [PATCH] Relay: ban list of IPs and MACs (PORTABLEKIT_RELAY_BANS),
  banned connections closed without a reply
 
 ---
- host/adhoc/server.cpp      |  42 +++++++++++++++++++++++++++++++++++++
+ host/adhoc/server.cpp      |  41 +++++++++++++++++++++++++++++++++++++
  host/adhoc/server.hpp      |   3 +++
  tools/adhoc_relay_main.cpp | Bin 2687 -> 2933 bytes
- 3 files changed, 45 insertions(+)
+ 3 files changed, 44 insertions(+)
 
 diff --git a/host/adhoc/server.cpp b/host/adhoc/server.cpp
-index f6de22c..8231a14 100644
+index f6de22c..9551f60 100644
 --- a/host/adhoc/server.cpp
 +++ b/host/adhoc/server.cpp
 @@ -8,6 +8,8 @@
@@ -23,7 +23,7 @@ index f6de22c..8231a14 100644
  #include <map>
  #include <mutex>
  #include <thread>
-@@ -224,6 +226,17 @@ struct RelaySession {
+@@ -224,6 +226,16 @@ struct RelaySession {
      std::uint64_t not_delivered{};          // datagrams for it dropped because its queue was full
  };
  
@@ -31,8 +31,7 @@ index f6de22c..8231a14 100644
 +std::string ban_key(const std::string &text) {
 +    std::string out;
 +    for (const char c : text) {
-+        if (c == ':' || c == '-' || c == ' ' || c == '	' || c == '' || c == '
-+') continue;
++        if (c == ':' || c == '-' || c == ' ' || c == '\t' || c == '\r' || c == '\n') continue;
 +        out += static_cast<char>(c >= 'A' && c <= 'Z' ? c - 'A' + 'a' : c);
 +    }
 +    return out;
@@ -41,7 +40,7 @@ index f6de22c..8231a14 100644
  std::string group_key(const std::string &product, const std::string &group) { return product + '\n' + group; }
  
  } // namespace
-@@ -251,6 +264,25 @@ struct Server::Impl {
+@@ -251,6 +263,25 @@ struct Server::Impl {
      std::uint64_t dropped{};
      Clock::time_point published{};
      Clock::time_point last_report{};
@@ -67,7 +66,7 @@ index f6de22c..8231a14 100644
  
      // adhocctl ---------------------------------------------------------------
  
-@@ -328,6 +360,11 @@ struct Server::Impl {
+@@ -328,6 +359,11 @@ struct Server::Impl {
              product.size() == ctl::kProductCodeLength && std::all_of(product.begin(), product.end(), [](char c) {
                  return (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9');
              });
@@ -79,7 +78,7 @@ index f6de22c..8231a14 100644
          if (!mac_ok || !product_ok) {
              log_event("refused a login from " + player.link.peer.host() + ": bad address or product code",
                        config.print_events);
-@@ -602,6 +639,11 @@ struct Server::Impl {
+@@ -602,6 +638,11 @@ struct Server::Impl {
              address.length = sizeof(address.storage);
              const Socket s = ::accept(listener, reinterpret_cast<sockaddr *>(&address.storage), &address.length);
              if (s == kNoSocket) return;
