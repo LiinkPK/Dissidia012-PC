@@ -1,0 +1,45 @@
+From ac1905d92b03e7eafb2b6bd055f532c9d7688493 Mon Sep 17 00:00:00 2001
+From: x <x@x>
+Date: Sat, 28 Nov 2026 21:45:52 +0100
+Subject: [PATCH] PASS_MERGE: a stretch with a copy, clear or layout change
+ between two passes is a barrier
+
+---
+ host/gpu/vulkan_renderer.cpp | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/host/gpu/vulkan_renderer.cpp b/host/gpu/vulkan_renderer.cpp
+index 16e2d7a..ac22c25 100644
+--- a/host/gpu/vulkan_renderer.cpp
++++ b/host/gpu/vulkan_renderer.cpp
+@@ -2816,6 +2816,7 @@ struct VulkanRenderer::Impl {
+ 
+     void transition(VkCommandBuffer commands, VkImage image, VkImageLayout from, VkImageLayout to,
+                     VkImageAspectFlags aspect = VK_IMAGE_ASPECT_COLOR_BIT) {
++        mark_segment_barrier(commands);
+         VkImageMemoryBarrier barrier{VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER};
+         barrier.oldLayout = from;
+         barrier.newLayout = to;
+@@ -2959,6 +2960,11 @@ struct VulkanRenderer::Impl {
+     void mark_segment_soft() {
+         if (segmenting && !segments.empty() && !segments.back().pass) segments.back().barrier = false;
+     }
++    // Anything but a plain switch of target recorded between two passes (a copy, a clear, a layout change: all of them go through
++    // transition() or a barrier of their own) makes that stretch a barrier again, so no pass is moved across it.
++    void mark_segment_barrier(VkCommandBuffer commands) {
++        if (segmenting && commands == command_buffer && !segments.empty() && !segments.back().pass) segments.back().barrier = true;
++    }
+     // The rectangle the scissors of the draws of the pass in progress cover (TRACE_PASSES): how much of the target a render area
+     // limited to the drawn part would load and store.
+     std::int32_t pass_area[4]{0x7fffffff, 0x7fffffff, 0, 0};
+@@ -6453,6 +6459,7 @@ void VulkanRenderer::Impl::record_writeback(std::uint32_t address) {
+         to_host.buffer = frame.writeback.buffer;
+         to_host.offset = 0u;
+         to_host.size = VK_WHOLE_SIZE;
++        mark_segment_barrier(command_buffer);
+         vkCmdPipelineBarrier(command_buffer, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_HOST_BIT, 0u, 0u,
+                              nullptr, 1u, &to_host, 0u, nullptr);
+     }
+-- 
+2.54.0.windows.1
+
