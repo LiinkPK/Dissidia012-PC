@@ -1,4 +1,4 @@
-From ac1905d92b03e7eafb2b6bd055f532c9d7688493 Mon Sep 17 00:00:00 2001
+From 0dd44d92119de889d70f19d5c68a00e965b24c53 Mon Sep 17 00:00:00 2001
 From: x <x@x>
 Date: Sat, 28 Nov 2026 21:45:52 +0100
 Subject: [PATCH] PASS_MERGE: a stretch with a copy, clear or layout change

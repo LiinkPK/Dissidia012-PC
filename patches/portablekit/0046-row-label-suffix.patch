@@ -1,12 +1,12 @@
-From 42a68ff980eb370d8c909ff2629ba211c82c4289 Mon Sep 17 00:00:00 2001
+From 2edf43aa7b5fc0a317718eef08d88e3c9f89cafa Mon Sep 17 00:00:00 2001
 From: x <x@x>
 Date: Sat, 28 Nov 2026 14:04:03 +0100
 Subject: [PATCH] A row's label can carry a smaller version after it
 
 ---
  host/ui/widgets.cpp | 7 +++++++
- host/ui/widgets.hpp | 1 +
- 2 files changed, 8 insertions(+)
+ host/ui/widgets.hpp | 2 ++
+ 2 files changed, 9 insertions(+)
 
 diff --git a/host/ui/widgets.cpp b/host/ui/widgets.cpp
 index d82082f..6482bfb 100644
@@ -27,17 +27,18 @@ index d82082f..6482bfb 100644
          std::string description = options.description;
          if (!options.note.empty()) description += (description.empty() ? "" : "\n") + options.note;
 diff --git a/host/ui/widgets.hpp b/host/ui/widgets.hpp
-index 2791bc4..6508f2e 100644
+index 2791bc4..90b016f 100644
 --- a/host/ui/widgets.hpp
 +++ b/host/ui/widgets.hpp
-@@ -82,6 +82,7 @@ bool tab_bar(const char *const *labels, int count, int &selected);
- struct RowOptions {
+@@ -83,6 +83,8 @@ struct RowOptions {
      bool disabled{};
      std::string note;         // shown dimmed next to the value, e.g. who decides it
-+    std::string label_suffix; // drawn smaller and dimmed right after the label, e.g. a version
      std::string description;  // shown in the footer while the row is focused
++    // Last, so the rows built as {disabled, note, description} keep their meaning.
++    std::string label_suffix; // drawn smaller and dimmed right after the label, e.g. a version
  };
  
+ // A setting with a few values, changed with left/right or by activating it.
 -- 
 2.54.0.windows.1
 

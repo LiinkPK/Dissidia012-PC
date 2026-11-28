@@ -1,4 +1,4 @@
-From 6e6fea4e9a8484dec237e4bb90add4b634acceb6 Mon Sep 17 00:00:00 2001
+From 2c830cb23ec768250a6fadb21c6d274dfb2d2020 Mon Sep 17 00:00:00 2001
 From: x <x@x>
 Date: Sat, 28 Nov 2026 15:13:22 +0100
 Subject: [PATCH] Relay: ban list of IPs and MACs (PORTABLEKIT_RELAY_BANS),

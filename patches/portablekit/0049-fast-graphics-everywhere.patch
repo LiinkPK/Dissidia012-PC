@@ -1,4 +1,4 @@
-From c9eab1c0bf516deee80de0180df94587ab509e02 Mon Sep 17 00:00:00 2001
+From 1a57d5de95116b81901bc943bbe1c0575abfbf11 Mon Sep 17 00:00:00 2001
 From: x <x@x>
 Date: Sat, 28 Nov 2026 15:20:42 +0100
 Subject: [PATCH] Fast graphics is on by default on every platform

@@ -1,4 +1,4 @@
-From e01e8357328d6a5683a0cdbba05593137af07250 Mon Sep 17 00:00:00 2001
+From f8d4a4155a76e5e49bf299191e433218897a3b40 Mon Sep 17 00:00:00 2001
 From: x <x@x>
 Date: Sat, 28 Nov 2026 15:13:22 +0100
 Subject: [PATCH] shared_data_directory() exists on every platform (empty off
