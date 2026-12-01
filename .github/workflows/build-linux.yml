@@ -24,7 +24,7 @@ on:
         default: "2"
 
 permissions:
-  contents: read
+  contents: write  # attaching the package to a release of this repository
 
 env:
   RELEASES_REPO: LiinkPK/Dissidia012-PC  # the public repository: the data pack and the releases are there, the source is private
@@ -89,7 +89,7 @@ jobs:
       - name: Attach to a draft release
         if: ${{ inputs.tag != '' }}
         env:
-          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN || github.token }}  # in the public repository the run's own token can write its releases
           TAG: ${{ inputs.tag }}
         run: |
           gh release view "$TAG" --repo "$RELEASES_REPO" >/dev/null 2>&1 || \

@@ -264,7 +264,7 @@ jobs:
           merge-multiple: true
       - name: Attach to a draft release
         env:
-          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN || github.token }}  # in the public repository the run's own token can write its releases
         run: |
           ls -la packages
           # The Android app downloads the Emendatus files one by one from the emendatus-data release: they are taken out of data.zip and put there (data-pack is left as it is).
