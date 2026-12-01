@@ -11,9 +11,14 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Game version (must be the same as kReleaseVersion), e.g. v1.1.0"
-        required: true
+        description: "Version of this build, e.g. v1.1.6. Empty: the version in the code (kReleaseVersion). The package is attached to the draft release of that version"
+        required: false
+        default: ""
         type: string
+      attach:
+        description: "Attach the package to the draft release (made if it is missing). Untick for a test build"
+        type: boolean
+        default: true
 
 permissions:
   contents: write  # attaching the package to a release of this repository
@@ -32,13 +37,14 @@ jobs:
         with:
           repository: LiinkPK/Dissidia012-PC-src  # the private source
           token: ${{ secrets.SRC_TOKEN }}
-      - name: The version must match the one in the code
+      - name: Version of this build
         env:
-          TAG: ${{ inputs.tag }}
+          ASKED: ${{ inputs.tag }}
         run: |
           code="$(sed -n 's/.*kReleaseVersion = "\(.*\)".*/\1/p' profiles/d012/host/d012_profile.cpp | head -1)"
-          echo "kReleaseVersion in the code: $code, version asked for: $TAG"
-          [ "$code" = "$TAG" ] || { echo "They differ: change kReleaseVersion (or the version) and run again."; exit 1; }
+          echo "kReleaseVersion in the code: $code, version asked for: ${ASKED:-none}"
+          if [ -n "$ASKED" ] && [ "$code" != "$ASKED" ]; then echo "They differ: change kReleaseVersion (or the version) and run again."; exit 1; fi
+          echo "TAG=${ASKED:-$code}" >> "$GITHUB_ENV"
       - name: Free disk space
         run: |
           rm -rf "$HOME/Library/Android" "$HOME/.dotnet" 2>/dev/null || true
@@ -71,7 +77,7 @@ jobs:
           curl -fL --retry 5 --retry-delay 5 -o "$RUNNER_TEMP/data.zip" "https://github.com/$RELEASES_REPO/releases/download/data-pack/data.zip" || true
       - name: Build
         env:
-          VERSION_NAME: ${{ inputs.tag }}
+          VERSION_NAME: ${{ env.TAG }}
         run: bash scripts/build_ios.sh
       - uses: actions/upload-artifact@v4
         with:
@@ -79,9 +85,9 @@ jobs:
           path: dist/d012_native-ios.ipa
           if-no-files-found: error
       - name: Attach to a draft release
+        if: ${{ inputs.attach }}
         env:
           GH_TOKEN: ${{ secrets.RELEASES_TOKEN || github.token }}  # in the public repository the run's own token can write its releases
-          TAG: ${{ inputs.tag }}
         run: |
           gh release view "$TAG" --repo "$RELEASES_REPO" >/dev/null 2>&1 || \
             gh release create "$TAG" --repo "$RELEASES_REPO" --draft --title "$TAG" \
