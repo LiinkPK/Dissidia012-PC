@@ -16,7 +16,7 @@ on:
         type: string
 
 permissions:
-  contents: read
+  contents: write  # attaching the package to a release of this repository
 
 env:
   RELEASES_REPO: LiinkPK/Dissidia012-PC  # the public repository: the data pack and the releases are there, the source is private
@@ -78,3 +78,12 @@ jobs:
           name: d012_native-ios
           path: dist/d012_native-ios.ipa
           if-no-files-found: error
+      - name: Attach to a draft release
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN || github.token }}  # in the public repository the run's own token can write its releases
+          TAG: ${{ inputs.tag }}
+        run: |
+          gh release view "$TAG" --repo "$RELEASES_REPO" >/dev/null 2>&1 || \
+            gh release create "$TAG" --repo "$RELEASES_REPO" --draft --title "$TAG" \
+              --notes "Draft made by the build. Add the Windows zip, write the notes and publish."
+          gh release upload "$TAG" dist/d012_native-ios.ipa --repo "$RELEASES_REPO" --clobber
