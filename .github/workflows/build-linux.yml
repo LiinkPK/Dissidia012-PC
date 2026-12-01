@@ -11,10 +11,14 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Version to publish this build as, e.g. v1.1.6. Empty: only an artifact is made. Given: the package is also attached to that draft release (made if it is missing)"
+        description: "Version of this build, e.g. v1.1.6. Empty: the version in the code (kReleaseVersion). The package is attached to the draft release of that version"
         required: false
         default: ""
         type: string
+      attach:
+        description: "Attach the package to the draft release (made if it is missing). Untick for a test build"
+        type: boolean
+        default: true
       desktop_opt:
         description: "Optimisation of the game's own code. 2 (default) runs faster; 1 compiles fast and reuses the cache"
         type: choice
@@ -40,14 +44,14 @@ jobs:
         with:
           repository: LiinkPK/Dissidia012-PC-src  # the private source
           token: ${{ secrets.SRC_TOKEN }}
-      - name: The version must match the one in the code
-        if: ${{ inputs.tag != '' }}
+      - name: Version of this build
         env:
-          TAG: ${{ inputs.tag }}
+          ASKED: ${{ inputs.tag }}
         run: |
           code="$(sed -n 's/.*kReleaseVersion = "\(.*\)".*/\1/p' profiles/d012/host/d012_profile.cpp | head -1)"
-          echo "kReleaseVersion in the code: $code, version asked for: $TAG"
-          [ "$code" = "$TAG" ] || { echo "They differ: change kReleaseVersion (or the version) and run again."; exit 1; }
+          echo "kReleaseVersion in the code: $code, version asked for: ${ASKED:-none}"
+          if [ -n "$ASKED" ] && [ "$code" != "$ASKED" ]; then echo "They differ: change kReleaseVersion (or the version) and run again."; exit 1; fi
+          echo "TAG=${ASKED:-$code}" >> "$GITHUB_ENV"
       - name: Free disk space (the build is large)
         run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache/CodeQL || true
       - uses: hendrikmuhs/ccache-action@v1.2
@@ -87,10 +91,9 @@ jobs:
           if-no-files-found: error
           compression-level: 0
       - name: Attach to a draft release
-        if: ${{ inputs.tag != '' }}
+        if: ${{ inputs.attach }}
         env:
           GH_TOKEN: ${{ secrets.RELEASES_TOKEN || github.token }}  # in the public repository the run's own token can write its releases
-          TAG: ${{ inputs.tag }}
         run: |
           gh release view "$TAG" --repo "$RELEASES_REPO" >/dev/null 2>&1 || \
             gh release create "$TAG" --repo "$RELEASES_REPO" --draft --title "$TAG" \

@@ -15,10 +15,14 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Version to publish this build as, e.g. v1.1.6. Empty: only an artifact is made. Given: the package is also attached to that draft release (made if it is missing)"
+        description: "Version of this build, e.g. v1.1.6. Empty: the version in the code (kReleaseVersion). The package is attached to the draft release of that version"
         required: false
         default: ""
         type: string
+      attach:
+        description: "Attach the package to the draft release (made if it is missing). Untick for a test build"
+        type: boolean
+        default: true
 
 permissions:
   contents: write  # attaching the package to a release of this repository
@@ -37,6 +41,13 @@ jobs:
         with:
           repository: LiinkPK/Dissidia012-PC-src  # the private source
           token: ${{ secrets.SRC_TOKEN }}
+      - name: Version of this build
+        env:
+          ASKED: ${{ inputs.tag }}
+        run: |
+          code="$(sed -n 's/.*kReleaseVersion = "\(.*\)".*/\1/p' profiles/d012/host/d012_profile.cpp | head -1)"
+          echo "kReleaseVersion in the code: $code, version asked for: ${ASKED:-none}"
+          echo "TAG=${ASKED:-$code}" >> "$GITHUB_ENV"
       - name: Free disk space (not the Android SDK and NDK, which this job uses)
         run: sudo rm -rf /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL || true
       - uses: hendrikmuhs/ccache-action@v1.2
@@ -84,7 +95,7 @@ jobs:
           du -sh "$RUNNER_TEMP/pack/textures"
       - name: Build and package
         env:
-          VERSION_NAME: ${{ inputs.tag }}  # empty: the script names it from git
+          VERSION_NAME: ${{ env.TAG }}
         run: bash scripts/build_android.sh
       - uses: actions/upload-artifact@v4
         with:
@@ -93,10 +104,9 @@ jobs:
           if-no-files-found: error
           compression-level: 0
       - name: Attach to a draft release
-        if: ${{ inputs.tag != '' }}
+        if: ${{ inputs.attach }}
         env:
           GH_TOKEN: ${{ secrets.RELEASES_TOKEN || github.token }}  # in the public repository the run's own token can write its releases
-          TAG: ${{ inputs.tag }}
         run: |
           gh release view "$TAG" --repo "$RELEASES_REPO" >/dev/null 2>&1 || \
             gh release create "$TAG" --repo "$RELEASES_REPO" --draft --title "$TAG" \
