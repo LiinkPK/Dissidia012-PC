@@ -5,7 +5,7 @@
 # Run it from the Actions tab: "Build iOS" -> "Run workflow". Separate from "Build release" on purpose, so a problem with iOS
 # never stops a release. The .ipa is an artifact of the run; install it with Sideloadly or AltStore (they re-sign it with your
 # Apple ID; a free ID is valid for 7 days).
-name: Build iOS from source
+name: Build iOS
 
 on:
   workflow_dispatch:
