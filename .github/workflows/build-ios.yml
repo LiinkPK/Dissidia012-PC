@@ -80,9 +80,17 @@ jobs:
           if [ -z "$xcf" ]; then echo "MoltenVK.xcframework not found"; find "$HOME/VulkanSDK/ci" -maxdepth 3 | head -40; exit 1; fi
           sdk="$(ls -d "$HOME"/VulkanSDK/ci/macOS 2>/dev/null | head -1)"
           echo "VULKAN_SDK=${sdk:-$(dirname "$(dirname "$xcf")")}" >> "$GITHUB_ENV"
-      - name: HD texture pack
+      - name: HD texture pack (goes inside the app, so nobody has to import it)
         run: |
-          curl -fL --retry 5 --retry-delay 5 -o "$RUNNER_TEMP/data.zip" "https://github.com/$RELEASES_REPO/releases/download/data-pack/data.zip" || true
+          curl -fL --retry 5 --retry-delay 5 -o "$RUNNER_TEMP/data.zip" "https://github.com/$RELEASES_REPO/releases/download/data-pack/data.zip"
+          mkdir -p "$RUNNER_TEMP/pack"
+          # unzip exits 1 for a mere warning; anything above is a real failure
+          unzip -q -o "$RUNNER_TEMP/data.zip" "textures/*" -d "$RUNNER_TEMP/pack" || [ $? -eq 1 ]
+          rm -f "$RUNNER_TEMP/data.zip"
+          test -f "$RUNNER_TEMP/pack/textures/textures.ini" && test -f "$RUNNER_TEMP/pack/textures/hd.bundle"
+          echo "TEXTURE_DIR=$RUNNER_TEMP/pack/textures" >> "$GITHUB_ENV"
+          echo "STRICT_TEXTURES=1" >> "$GITHUB_ENV"
+          du -sh "$RUNNER_TEMP/pack/textures"
       - name: Build
         env:
           VERSION_NAME: ${{ env.TAG }}
