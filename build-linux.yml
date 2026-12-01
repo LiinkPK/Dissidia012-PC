@@ -1,0 +1,101 @@
+# Copy of the workflow of the same name in the private source repository, for the PUBLIC repository (LiinkPK/Dissidia012-PC): every checkout
+# takes the private source LiinkPK/Dissidia012-PC-src with the secret SRC_TOKEN (a fine-grained token: Contents read-only on that one repository).
+# The log of a run here is public, so it shows file names and compiler messages of the source.
+# Builds the Linux package (x86_64 tar.gz) on GitHub's Linux machines with scripts/build_linux.sh.
+# Run it from the Actions tab: "Build Linux" -> "Run workflow". It is separate from "Build release" on purpose, so a Linux build can be
+# made and tried without a tag, a macOS or Android build or a release. The package is an artifact of the run (Artifacts, at the bottom of
+# the run's page); nothing is attached to a release.
+name: Build Linux
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Version of this build, e.g. v1.1.6. Empty: the version in the code (kReleaseVersion). The package is attached to the draft release of that version"
+        required: false
+        default: ""
+        type: string
+      attach:
+        description: "Attach the package to the draft release (made if it is missing). Untick for a test build"
+        type: boolean
+        default: true
+      desktop_opt:
+        description: "Optimisation of the game's own code. 2 (default) runs faster; 1 compiles fast and reuses the cache"
+        type: choice
+        options:
+          - "2"
+          - "1"
+        default: "2"
+
+permissions:
+  contents: write  # attaching the package to a release of this repository
+
+env:
+  RELEASES_REPO: LiinkPK/Dissidia012-PC  # the public repository: the data pack and the releases are there, the source is private
+
+jobs:
+  linux:
+    runs-on: ubuntu-22.04
+    env:
+      D012_RELAY_KEY: ${{ secrets.RELAY_KEY }}  # signs the online connections; builds without it cannot reach the relay
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: LiinkPK/Dissidia012-PC-src  # the private source
+          token: ${{ secrets.SRC_TOKEN }}
+      - name: Version of this build
+        env:
+          ASKED: ${{ inputs.tag }}
+        run: |
+          code="$(sed -n 's/.*kReleaseVersion = "\(.*\)".*/\1/p' profiles/d012/host/d012_profile.cpp | head -1)"
+          echo "kReleaseVersion in the code: $code, version asked for: ${ASKED:-none}"
+          if [ -n "$ASKED" ] && [ "$code" != "$ASKED" ]; then echo "They differ: change kReleaseVersion (or the version) and run again."; exit 1; fi
+          echo "TAG=${ASKED:-$code}" >> "$GITHUB_ENV"
+      - name: Free disk space (the build is large)
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache/CodeQL || true
+      - uses: hendrikmuhs/ccache-action@v1.2
+        with:
+          key: linux
+          max-size: 5G  # the default is 500M; raised so the compiled generated code is kept for the next run
+      - name: Data pack (textures and cheats)
+        run: |
+          df -h . | tail -1
+          curl -fL --retry 5 --retry-delay 5 -o "$RUNNER_TEMP/data.zip" "https://github.com/$RELEASES_REPO/releases/download/data-pack/data.zip"
+          ls -la "$RUNNER_TEMP/data.zip"
+          mkdir -p release/data
+          # unzip exits 1 for a mere warning; anything above is a real failure
+          unzip -q -o "$RUNNER_TEMP/data.zip" -d release/data || [ $? -eq 1 ]
+          rm -f "$RUNNER_TEMP/data.zip"
+          ls release/data
+          test -f release/data/textures/textures.ini && test -f release/data/textures/hd.bundle && test -d release/data/ms0/PSP/CHEATS
+      - name: Emendatus data (338 MB, in the data pack as mods/emendatus_assets.bin; the build fails without it)
+        run: |
+          mkdir -p release/mods
+          cp -a release/data/mods/. release/mods/
+          test "$(wc -c < release/mods/emendatus_assets.bin)" -eq 337965056
+      - name: Newer Vulkan headers (Ubuntu 22.04's are too old; this keeps its older C library, so the build runs on more distros)
+        run: |
+          git clone --depth 1 --branch v1.4.363 https://github.com/KhronosGroup/Vulkan-Headers.git "$RUNNER_TEMP/vulkan-headers"
+          echo "C_INCLUDE_PATH=$RUNNER_TEMP/vulkan-headers/include" >> "$GITHUB_ENV"
+          echo "CPLUS_INCLUDE_PATH=$RUNNER_TEMP/vulkan-headers/include" >> "$GITHUB_ENV"
+          grep -m1 'VK_HEADER_VERSION ' "$RUNNER_TEMP/vulkan-headers/include/vulkan/vulkan_core.h"
+      - name: Build and package
+        env:
+          GEN_OPT: ${{ inputs.desktop_opt || '2' }}
+        run: STRICT_EMENDATUS=1 bash scripts/build_linux.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: dist/d012_native-linux.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+      - name: Attach to a draft release
+        if: ${{ inputs.attach }}
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN || github.token }}  # in the public repository the run's own token can write its releases
+        run: |
+          gh release view "$TAG" --repo "$RELEASES_REPO" >/dev/null 2>&1 || \
+            gh release create "$TAG" --repo "$RELEASES_REPO" --draft --title "$TAG" \
+              --notes "Draft made by the build. Add the Windows zip, write the notes and publish."
+          gh release upload "$TAG" dist/d012_native-linux.tar.gz --repo "$RELEASES_REPO" --clobber
