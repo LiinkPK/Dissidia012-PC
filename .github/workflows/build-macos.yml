@@ -1,0 +1,128 @@
+# Copy of the workflow of the same name in the private source repository, for the PUBLIC repository (LiinkPK/Dissidia012-PC): every checkout
+# takes the private source LiinkPK/Dissidia012-PC-src with the secret SRC_TOKEN (a fine-grained token: Contents read-only on that one repository).
+# The log of a run here is public, so it shows file names and compiler messages of the source.
+# Builds the macOS package (universal, Intel and Apple Silicon, tar.gz) on GitHub's macOS machines with scripts/build_macos.sh.
+# Run it from the Actions tab: "Build macOS" -> "Run workflow". It is separate from "Build release" on purpose, so a macOS build can be
+# made and tried without a tag, a Linux or Android build or a release. The package is an artifact of the run (Artifacts, at the bottom
+# of the run's page); nothing is attached to a release.
+name: Build macOS
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Version to publish this build as, e.g. v1.1.6. Empty: only an artifact is made. Given: the package is also attached to that draft release (made if it is missing)"
+        required: false
+        default: ""
+        type: string
+      macos_runner:
+        description: "macOS runner (when one pool has no free runner, try another: the build is universal on any of them)"
+        type: choice
+        options:
+          - macos-15
+          - macos-26
+          - macos-15-intel
+        default: macos-15
+      desktop_opt:
+        description: "Optimisation of the game's own code. 2 (default) runs faster; 1 compiles fast and reuses the cache"
+        type: choice
+        options:
+          - "2"
+          - "1"
+        default: "2"
+
+permissions:
+  contents: read
+
+env:
+  RELEASES_REPO: LiinkPK/Dissidia012-PC  # the public repository: the data pack and the releases are there, the source is private
+
+jobs:
+  macos:
+    runs-on: ${{ inputs.macos_runner || 'macos-15' }}
+    env:
+      D012_RELAY_KEY: ${{ secrets.RELAY_KEY }}  # signs the online connections; builds without it cannot reach the relay
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: LiinkPK/Dissidia012-PC-src  # the private source
+          token: ${{ secrets.SRC_TOKEN }}
+      - name: The version must match the one in the code
+        if: ${{ inputs.tag != '' }}
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          code="$(sed -n 's/.*kReleaseVersion = "\(.*\)".*/\1/p' profiles/d012/host/d012_profile.cpp | head -1)"
+          echo "kReleaseVersion in the code: $code, version asked for: $TAG"
+          [ "$code" = "$TAG" ] || { echo "They differ: change kReleaseVersion (or the version) and run again."; exit 1; }
+      - uses: hendrikmuhs/ccache-action@v1.2
+        with:
+          key: macos
+          max-size: 5G  # the default is 500M; raised so the compiled generated code is kept for the next run
+      - name: Disk space
+        run: |
+          rm -rf "$HOME/Library/Android" "$HOME/.dotnet" 2>/dev/null || true
+          df -h / | tail -1
+      - name: Tools
+        run: brew install cmake ninja python || true
+      - name: SDL3 source (the script reads SDL_SRC)
+        run: |
+          curl -fL --retry 3 -o "$RUNNER_TEMP/sdl3.tar.gz" https://github.com/libsdl-org/SDL/releases/download/release-3.4.18/SDL3-3.4.18.tar.gz
+          tar -xzf "$RUNNER_TEMP/sdl3.tar.gz" -C "$RUNNER_TEMP"
+          echo "SDL_SRC=$RUNNER_TEMP/SDL3-3.4.18" >> "$GITHUB_ENV"
+      - name: Vulkan SDK (loader and MoltenVK; the script looks in ~/VulkanSDK/*/macOS)
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fL --retry 3 -o vulkan-sdk.zip https://sdk.lunarg.com/sdk/download/latest/mac/vulkan-sdk.zip
+          unzip -q vulkan-sdk.zip
+          app="$(ls -d *.app | head -1)"
+          bin="$app/Contents/MacOS/$(ls "$app/Contents/MacOS" | head -1)"
+          sudo "./$bin" --root "$HOME/VulkanSDK/ci" --accept-licenses --default-answer --confirm-command install
+          # Wherever the installer put it: the folder that holds lib/libMoltenVK.dylib is the SDK the script is told about.
+          moltenvk="$(find "$HOME/VulkanSDK/ci" -name libMoltenVK.dylib 2>/dev/null | head -1)"
+          if [ -z "$moltenvk" ]; then
+            echo "libMoltenVK.dylib not found after the install; what is there:"
+            find "$HOME/VulkanSDK/ci" -maxdepth 3 | head -40
+            exit 1
+          fi
+          sdk="$(dirname "$(dirname "$moltenvk")")"
+          echo "Vulkan SDK: $sdk"
+          echo "VULKAN_SDK=$sdk" >> "$GITHUB_ENV"
+          ls "$sdk/lib" | head -20
+      - name: Data pack (textures and cheats)
+        run: |
+          df -h . | tail -1
+          curl -fL --retry 5 --retry-delay 5 -o "$RUNNER_TEMP/data.zip" "https://github.com/$RELEASES_REPO/releases/download/data-pack/data.zip"
+          ls -la "$RUNNER_TEMP/data.zip"
+          mkdir -p release/data
+          # unzip exits 1 for a mere warning; anything above is a real failure
+          unzip -q -o "$RUNNER_TEMP/data.zip" -d release/data || [ $? -eq 1 ]
+          rm -f "$RUNNER_TEMP/data.zip"
+          ls release/data
+          test -f release/data/textures/textures.ini && test -f release/data/textures/hd.bundle && test -d release/data/ms0/PSP/CHEATS
+      - name: Emendatus data (338 MB, in the data pack as mods/emendatus_assets.bin; the build fails without it)
+        run: |
+          mkdir -p release/mods
+          cp -a release/data/mods/. release/mods/
+          test "$(wc -c < release/mods/emendatus_assets.bin)" -eq 337965056
+      - name: "Build and package (universal, Intel and Apple Silicon)"
+        env:
+          GEN_OPT: ${{ inputs.desktop_opt || '2' }}
+        run: STRICT_EMENDATUS=1 UNIVERSAL=1 bash scripts/build_macos.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: dist/d012_native-macos.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+      - name: Attach to a draft release
+        if: ${{ inputs.tag != '' }}
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          gh release view "$TAG" --repo "$RELEASES_REPO" >/dev/null 2>&1 || \
+            gh release create "$TAG" --repo "$RELEASES_REPO" --draft --title "$TAG" \
+              --notes "Draft made by the build. Add the Windows zip, write the notes and publish."
+          gh release upload "$TAG" dist/d012_native-macos.tar.gz --repo "$RELEASES_REPO" --clobber
