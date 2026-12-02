@@ -6,6 +6,8 @@
 
 **_Early BETA_**
 
+[![Latest release](https://img.shields.io/github/v/release/LiinkPK/Dissidia012-PC?label=latest&style=for-the-badge)](https://github.com/LiinkPK/Dissidia012-PC/releases/latest)
+
 <!-- [![Build release](https://github.com/LiinkPK/Dissidia012-PC-src/actions/workflows/build-release.yml/badge.svg)](https://github.com/LiinkPK/Dissidia012-PC-src/actions/workflows/build-release.yml) -->
 [![members](https://live-members-count.rohansrma.me/api/discord-members?guildId=1297810668975689778)](https://discord.gg/W9rcyMJ7br)
 
