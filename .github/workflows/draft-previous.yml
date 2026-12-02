@@ -1,0 +1,28 @@
+name: Draft the previous releases
+
+# When a release is published, every other published v* release goes back to draft, so the Releases page shows only the newest.
+# The data-pack release (and any tag not starting with "v") is never touched: the builds download data.zip from it.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  draft:
+    if: startsWith(github.event.release.tag_name, 'v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Draft the older releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEW: ${{ github.event.release.tag_name }}
+        run: |
+          gh release list -R "$GITHUB_REPOSITORY" --limit 200 --json tagName,isDraft \
+            -q '.[] | select(.isDraft | not) | .tagName' |
+          grep '^v' | grep -vxF "$NEW" |
+          while read -r tag; do
+            echo "Drafting $tag"
+            gh release edit "$tag" -R "$GITHUB_REPOSITORY" --draft
+          done
