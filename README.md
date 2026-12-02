@@ -48,7 +48,7 @@ All releases: [Releases](https://github.com/LiinkPK/Dissidia012-PC/releases).
 - **The whole game:** menus, battles with shadows and effects, story mode, cutscenes, music and saves.
 - **HD textures:** the HD texture pack, built in.
 - **Sharp text and HUD:** menu, description and dialogue text is drawn again from the game's font; the HUD can be resized and moved (Video menu).
-- **Resolution up to 4x,** with Performance mode and dynamic resolution for slower devices.
+- **Resolution up to 6x,** with Performance mode and dynamic resolution for slower devices.
 - **Higher frame rates:** frame interpolation in the Video menu: 45, 60, 90, 120, or "Match display" to follow your screen's refresh rate (180 fps and beyond on a fast display).
 - **Emendatus Mod:** the community balance mod, a toggle in the Mods tab. It works with both the US and EUR discs and adds Aerith as a playable character.
 - **Online play** over the internet, across platforms (PC, Linux, macOS, Android) and across regions (US and EUR discs).
@@ -61,14 +61,14 @@ All releases: [Releases](https://github.com/LiinkPK/Dissidia012-PC/releases).
 # Known issues
 
 - The Japanese disc is not supported.
-
+- 
 Found something else? Tell us on [Discord](https://discord.gg/W9rcyMJ7br) and attach the log from the System tab (Save the log).
 
 <hr>
 
 ## HD texture pack: terms of use
 
-The HD texture pack is the result of about three years of manual work. It began as a [texture pack for PPSSPP](https://github.com/LiinkPK/Dissidia012HDTextures), free for everyone to use on their own copy of the game, and it stays that way. It is **not** under this repository's MIT licence. These terms apply to it:
+The HD texture pack is the result of about three years of manual work. It began as a **texture pack for PPSSPP**, free for everyone to use on their own copy of the game, and it stays that way. It has **always** been under its repository's MIT licence until I had to delete to stop AI recomps from stealing it. These terms apply to it:
 
 - **Allowed:** using it for yourself, in PPSSPP or in this port, and changing it for your own use.
 - **Not allowed without my written permission:** redistributing the pack or any part of it, bundling it in another project (a port, recompilation, emulator build or mod pack), or using it in anything that takes donations, sponsorship or other income.
