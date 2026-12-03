@@ -60,11 +60,12 @@ All releases: [Releases](https://github.com/LiinkPK/Dissidia012-PC/releases).
 
 # Known issues
 
-- The Japanese disc is not supported.
-- 
-Found something else? Tell us on [Discord](https://discord.gg/W9rcyMJ7br) and attach the log from the System tab (Save the log).
+- **Android:** Special gauge On-Screen macros not appearing in some modes.
+- First dialogue after `New Game` has it's background disabled.
+- Frame bleeds when hovering on Aerith.
+- Playing Vanilla when adding features from `Emendatus` crashes the game.
 
-<hr>
+Found something else? Tell us on [Discord](https://discord.gg/W9rcyMJ7br) and attach the log from the System tab (Save the log).
 
 ## HD texture pack: terms of use
 
@@ -82,19 +83,17 @@ To ask for permission, contact me through this repository's Discord or GitHub.
 
 No commercial game executable or asset is included. PPSSPP source is used for **reference only**; no GPL code is copied into this repository. The port is MIT licensed, see [`LICENSE`](LICENSE). Source and development log: https://github.com/LiinkPK/Dissidia012-PC
 
-## Special thanks
+## Special thanks to:
 
-- **VCKing101**, author of [Dissidia 012 Duodecim Final Fantasy: native PC port and decompilation](https://github.com/VCKing101/Dissidia012-pc) (MIT licence). Its documentation named the cause of the battle shadows, and its renderer, audio and frame-pacing work for PortableKit is what the current build runs on.
-- ZodiarkAmano
-- Rocher
-- Neo
-- Eskie
-- Yokai
-- ObscureFolklore
-- Henrik Rydgård ([PPSSPP](https://github.com/hrydgard/PPSSPP))
-- [TeamGDB](https://github.com/TeamGDB)
-- [BasedYuki](https://github.com/BasedYuki/the-3rd-birthday-recomp)
-- **Everyone in my amazing [Discord community](https://discord.gg/W9rcyMJ7br)** ❤️
+<table>
+<tr><td><a href="https://github.com/VCKing101">VCKing101</a></td><td>ZodiarkAmano</td><td>Rocher</td></tr>
+<tr><td>Neo</td><td>Eskie</td><td>Yokai</td></tr>
+<tr><td>BalthazorMirion</td><td>ObscureFolklore</td><td>Tanner_strife</td></tr>
+<tr><td>Klock</td><td>Esbosso</td><td>Mark Lecarde</td></tr>
+<tr><td>Henrik Rydgård (<a href="https://github.com/hrydgard/PPSSPP">PPSSPP</a>)</td><td><a href="https://github.com/TeamGDB">TeamGDB</a></td><td><a href="https://github.com/BasedYuki/the-3rd-birthday-recomp">BasedYuki</a></td></tr>
+</table>
+
+**And veryone in my amazing [Discord community](https://discord.gg/W9rcyMJ7br)** ❤️
 
 ## Join the community!
 
