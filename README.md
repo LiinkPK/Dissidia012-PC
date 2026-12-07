@@ -30,8 +30,6 @@ The European release (`ULES01505`) is the main target. The North American releas
 | macOS | Universal app | <div align="center">[![apple](https://www.readmecodegen.com/api/social-icon?name=apple&animation=heartbeat&animationDuration=3&reverseBackground=true&link=https%3A%2F%2Fgithub.com%2FLiinkPK%2FDissidia012-PC%2Freleases%2Flatest%2Fdownload%2Fd012_native-macos.tar.gz)](https://github.com/LiinkPK/Dissidia012-PC/releases/latest/download/d012_native-macos.tar.gz) </div> |
 | Android 10+ | The HD textures and the Emendatus data are downloaded once inside the app | <div align="center">[![android](https://www.readmecodegen.com/api/social-icon?name=android&animation=heartbeat&animationDuration=3&reverseBackground=true&link=https%3A%2F%2Fgithub.com%2FLiinkPK%2FDissidia012-PC%2Freleases%2Flatest%2Fdownload%2Fd012_native-android.apk)](https://github.com/LiinkPK/Dissidia012-PC/releases/latest/download/d012_native-android.apk) </div> |
 
-All releases: [Releases](https://github.com/LiinkPK/Dissidia012-PC/releases).
-
 > **Android known issue:** if the app is installed through Quiver or Recompa, the status bar blocks part of the picture. Installing the APK through [Obtainium](https://github.com/ImranR98/Obtainium) solves it.
 
 <hr>
