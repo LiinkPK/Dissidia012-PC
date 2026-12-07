@@ -56,7 +56,9 @@ All releases: [Releases](https://github.com/LiinkPK/Dissidia012-PC/releases).
 
 <img width="1280" height="720" alt="image" src="https://github.com/user-attachments/assets/22500b52-243c-4721-b6e4-59a77758481f" />
 <img width="1280" height="720" alt="roster2 0" src="https://github.com/user-attachments/assets/c6c092ce-2f13-4e00-aabb-958f9d6cda53" />
-<img width="1280" height="720" alt="hud1" src="https://github.com/user-attachments/assets/1ce7ac8e-db31-4b18-a5ed-2f6b7a051020" />
+<img width="1280" height="720" alt="D012HD_07-12-2026_04-21" src="https://github.com/user-attachments/assets/f330d8c1-146f-4140-95a8-97cdebd6f565" />
+
+
 
 # Known issues
 
