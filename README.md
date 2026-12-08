@@ -56,7 +56,24 @@ The European release (`ULES01505`) is the main target. The North American releas
 <img width="1280" height="720" alt="roster2 0" src="https://github.com/user-attachments/assets/c6c092ce-2f13-4e00-aabb-958f9d6cda53" />
 <img width="1280" height="720" alt="D012HD_07-12-2026_04-21" src="https://github.com/user-attachments/assets/f330d8c1-146f-4140-95a8-97cdebd6f565" />
 
+# Controls
 
+**Open the menu:** press **Select + Start** together (or **Esc** on a keyboard).
+
+**Battle shortcuts:**
+
+| Button | Action | PSP combination |
+|---|---|---|
+| L2 | Dodge | R + Cross |
+| R2 | Dash to the target | R + Triangle |
+| L3 (left stick click) | EX Mode / EX Revenge | R + Square |
+| R3 (right stick click) | Recentre the camera | Select |
+| D-pad Up | Assist | L + Circle |
+| D-pad Down | BRV Assist | L + Square |
+| D-pad Left | Manual Summon | R + Circle |
+| D-pad Right (hold) | 4x game speed | — |
+
+The right stick controls the camera.
 
 # Known issues
 
