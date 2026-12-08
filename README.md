@@ -45,12 +45,12 @@ The European release (`ULES01505`) is the main target. The North American releas
 
 - **The whole game:** menus, battles with shadows and effects, story mode, cutscenes, music and saves.
 - **HD textures:** the HD texture pack, built in.
-- **Sharp text and HUD:** menu, description and dialogue text is drawn again from the game's font; the HUD can be resized and moved (Video menu).
+- **Sharp text and HUD:** menu, description and dialogue text is drawn again using Varela font; the HUD can be resized and moved (Video menu).
 - **Resolution up to 6x,** with Performance mode and dynamic resolution for slower devices.
 - **Higher frame rates:** frame interpolation in the Video menu: 45, 60, 90, 120, or "Match display" to follow your screen's refresh rate (180 fps and beyond on a fast display).
 - **Emendatus Mod:** the community balance mod, a toggle in the Mods tab. It works with both the US and EUR discs and adds Aerith as a playable character.
-- **Online play** over the internet, across platforms (PC, Linux, macOS, Android) and across regions (US and EUR discs).
-- **Smoother on weak hardware:** the renderer follows PPSSPP's approach to memory bandwidth (Fast graphics is on by default). Old phones and low-end PCs are the focus of the next updates.
+- **Online play** over the internet, across platforms (PC, Linux, macOS, Android) and across regions (US and EUR discs). No setup required.
+- **Smoother on weak hardware:** the renderer follows PPSSPP's approach to memory bandwidth (Fast graphics is on by default).
 
 <img width="1280" height="720" alt="image" src="https://github.com/user-attachments/assets/22500b52-243c-4721-b6e4-59a77758481f" />
 <img width="1280" height="720" alt="roster2 0" src="https://github.com/user-attachments/assets/c6c092ce-2f13-4e00-aabb-958f9d6cda53" />
@@ -60,7 +60,6 @@ The European release (`ULES01505`) is the main target. The North American releas
 
 # Known issues
 
-- **Android:** Special gauge On-Screen macros not appearing in some modes.
 - First dialogue after `New Game` has it's background disabled.
 - Frame bleeds when hovering on Aerith.
 - Playing Vanilla when adding features from `Emendatus` crashes the game.
