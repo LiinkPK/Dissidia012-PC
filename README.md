@@ -30,8 +30,6 @@ The European release (`ULES01505`) is the main target. The North American releas
 | macOS | Universal app | <div align="center">[![apple](https://www.readmecodegen.com/api/social-icon?name=apple&animation=heartbeat&animationDuration=3&reverseBackground=true&link=https%3A%2F%2Fgithub.com%2FLiinkPK%2FDissidia012-PC%2Freleases%2Flatest%2Fdownload%2Fd012_native-macos.tar.gz)](https://github.com/LiinkPK/Dissidia012-PC/releases/latest/download/d012_native-macos.tar.gz) </div> |
 | Android 10+ | The HD textures and the Emendatus data are downloaded once inside the app | <div align="center">[![android](https://www.readmecodegen.com/api/social-icon?name=android&animation=heartbeat&animationDuration=3&reverseBackground=true&link=https%3A%2F%2Fgithub.com%2FLiinkPK%2FDissidia012-PC%2Freleases%2Flatest%2Fdownload%2Fd012_native-android.apk)](https://github.com/LiinkPK/Dissidia012-PC/releases/latest/download/d012_native-android.apk) </div> |
 
-All releases: [Releases](https://github.com/LiinkPK/Dissidia012-PC/releases).
-
 > **Android known issue:** if the app is installed through Quiver or Recompa, the status bar blocks part of the picture. Installing the APK through [Obtainium](https://github.com/ImranR98/Obtainium) solves it.
 
 <hr>
@@ -47,20 +45,21 @@ All releases: [Releases](https://github.com/LiinkPK/Dissidia012-PC/releases).
 
 - **The whole game:** menus, battles with shadows and effects, story mode, cutscenes, music and saves.
 - **HD textures:** the HD texture pack, built in.
-- **Sharp text and HUD:** menu, description and dialogue text is drawn again from the game's font; the HUD can be resized and moved (Video menu).
+- **Sharp text and HUD:** menu, description and dialogue text is drawn again using Varela font; the HUD can be resized and moved (Video menu).
 - **Resolution up to 6x,** with Performance mode and dynamic resolution for slower devices.
 - **Higher frame rates:** frame interpolation in the Video menu: 45, 60, 90, 120, or "Match display" to follow your screen's refresh rate (180 fps and beyond on a fast display).
 - **Emendatus Mod:** the community balance mod, a toggle in the Mods tab. It works with both the US and EUR discs and adds Aerith as a playable character.
-- **Online play** over the internet, across platforms (PC, Linux, macOS, Android) and across regions (US and EUR discs).
-- **Smoother on weak hardware:** the renderer follows PPSSPP's approach to memory bandwidth (Fast graphics is on by default). Old phones and low-end PCs are the focus of the next updates.
+- **Online play** over the internet, across platforms (PC, Linux, macOS, Android) and across regions (US and EUR discs). No setup required.
+- **Smoother on weak hardware:** the renderer follows PPSSPP's approach to memory bandwidth (Fast graphics is on by default).
 
 <img width="1280" height="720" alt="image" src="https://github.com/user-attachments/assets/22500b52-243c-4721-b6e4-59a77758481f" />
 <img width="1280" height="720" alt="roster2 0" src="https://github.com/user-attachments/assets/c6c092ce-2f13-4e00-aabb-958f9d6cda53" />
-<img width="1280" height="720" alt="hud1" src="https://github.com/user-attachments/assets/1ce7ac8e-db31-4b18-a5ed-2f6b7a051020" />
+<img width="1280" height="720" alt="D012HD_07-12-2026_04-21" src="https://github.com/user-attachments/assets/f330d8c1-146f-4140-95a8-97cdebd6f565" />
+
+
 
 # Known issues
 
-- **Android:** Special gauge On-Screen macros not appearing in some modes.
 - First dialogue after `New Game` has it's background disabled.
 - Frame bleeds when hovering on Aerith.
 - Playing Vanilla when adding features from `Emendatus` crashes the game.
