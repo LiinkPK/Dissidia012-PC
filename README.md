@@ -114,7 +114,7 @@ No commercial game executable or asset is included. PPSSPP source is used for **
 <tr><td>Neo</td><td>Eskie</td><td>Yokai</td></tr>
 <tr><td>BalthazorMirion</td><td>ObscureFolklore</td><td>Tanner_strife</td></tr>
 <tr><td>Klock</td><td>Esbosso</td><td>Mark Lecarde</td></tr>
-<tr><td>Henrik Rydgård (<a href="https://github.com/hrydgard/PPSSPP">PPSSPP</a>)</td><td><a href="https://github.com/TeamGDB">TeamGDB</a></td><td><a href="https://github.com/BasedYuki/the-3rd-birthday-recomp">BasedYuki</a></td></tr>
+<tr><td>Lykast</td><td><a href="https://github.com/TeamGDB">TeamGDB</a></td><td><a href="https://github.com/BasedYuki/the-3rd-birthday-recomp">BasedYuki</a></td></tr>
 </table>
 
 **And veryone in my amazing [Discord community](https://discord.gg/W9rcyMJ7br)** ❤️
