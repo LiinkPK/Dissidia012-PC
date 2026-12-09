@@ -75,6 +75,14 @@ The European release (`ULES01505`) is the main target. The North American releas
 
 The right stick controls the camera.
 
+# Minimum system requirements
+
+| | Desktop | Android |
+|---|---|---|
+| **GPU** | GTX 1050 Ti 4 GB / RX 470 4 GB | Adreno 618 / Mali-G76 or better |
+| **CPU** | Core i5-4460 / Ryzen 3 1200 | Snapdragon 730 / Dimensity 800 or better |
+| **RAM** | 8 GB | 4 GB |
+
 # Known issues
 
 - First dialogue after `New Game` has it's background disabled.
