@@ -55,6 +55,10 @@ jobs:
         with:
           repository: LiinkPK/Dissidia012-PC-src  # the private source
           token: ${{ secrets.SRC_TOKEN }}
+      - name: rcheevos (RetroAchievements)
+        run: |
+          git clone -q --depth 1 --branch v12.5.0 https://github.com/RetroAchievements/rcheevos "$RUNNER_TEMP/rcheevos"
+          echo "PORTABLEKIT_RCHEEVOS_DIR=$RUNNER_TEMP/rcheevos" >> "$GITHUB_ENV"
       - name: The tag must match the version in the code
         run: |
           code="$(sed -n 's/.*kReleaseVersion = "\(.*\)".*/\1/p' profiles/d012/host/d012_profile.cpp | head -1)"
@@ -73,6 +77,10 @@ jobs:
         with:
           repository: LiinkPK/Dissidia012-PC-src  # the private source
           token: ${{ secrets.SRC_TOKEN }}
+      - name: rcheevos (RetroAchievements)
+        run: |
+          git clone -q --depth 1 --branch v12.5.0 https://github.com/RetroAchievements/rcheevos "$RUNNER_TEMP/rcheevos"
+          echo "PORTABLEKIT_RCHEEVOS_DIR=$RUNNER_TEMP/rcheevos" >> "$GITHUB_ENV"
       - name: Free disk space (the build is large)
         run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache/CodeQL || true
       - uses: hendrikmuhs/ccache-action@v1.2
@@ -125,6 +133,10 @@ jobs:
         with:
           repository: LiinkPK/Dissidia012-PC-src  # the private source
           token: ${{ secrets.SRC_TOKEN }}
+      - name: rcheevos (RetroAchievements)
+        run: |
+          git clone -q --depth 1 --branch v12.5.0 https://github.com/RetroAchievements/rcheevos "$RUNNER_TEMP/rcheevos"
+          echo "PORTABLEKIT_RCHEEVOS_DIR=$RUNNER_TEMP/rcheevos" >> "$GITHUB_ENV"
       - uses: hendrikmuhs/ccache-action@v1.2
         with:
           key: macos
@@ -199,6 +211,10 @@ jobs:
         with:
           repository: LiinkPK/Dissidia012-PC-src  # the private source
           token: ${{ secrets.SRC_TOKEN }}
+      - name: rcheevos (RetroAchievements)
+        run: |
+          git clone -q --depth 1 --branch v12.5.0 https://github.com/RetroAchievements/rcheevos "$RUNNER_TEMP/rcheevos"
+          echo "PORTABLEKIT_RCHEEVOS_DIR=$RUNNER_TEMP/rcheevos" >> "$GITHUB_ENV"
       - name: Free disk space (not the Android SDK and NDK, which this job uses)
         run: sudo rm -rf /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL || true
       - uses: hendrikmuhs/ccache-action@v1.2

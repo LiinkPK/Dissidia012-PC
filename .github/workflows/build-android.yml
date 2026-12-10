@@ -42,6 +42,10 @@ jobs:
         with:
           repository: LiinkPK/Dissidia012-PC-src  # the private source
           token: ${{ secrets.SRC_TOKEN }}
+      - name: rcheevos (RetroAchievements)
+        run: |
+          git clone -q --depth 1 --branch v12.5.0 https://github.com/RetroAchievements/rcheevos "$RUNNER_TEMP/rcheevos"
+          echo "PORTABLEKIT_RCHEEVOS_DIR=$RUNNER_TEMP/rcheevos" >> "$GITHUB_ENV"
       - name: Version of this build
         env:
           ASKED: ${{ inputs.tag }}
