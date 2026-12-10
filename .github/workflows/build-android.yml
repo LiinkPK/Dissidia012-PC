@@ -105,6 +105,7 @@ jobs:
         run: bash scripts/build_android.sh
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: 1
           name: android
           path: dist/d012_native-android.apk
           if-no-files-found: error

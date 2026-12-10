@@ -121,6 +121,7 @@ jobs:
         run: STRICT_EMENDATUS=1 UNIVERSAL=1 bash scripts/build_macos.sh
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: 1
           name: macos
           path: dist/d012_native-macos.tar.gz
           if-no-files-found: error

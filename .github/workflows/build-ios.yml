@@ -103,6 +103,7 @@ jobs:
         run: bash scripts/build_ios.sh
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: 1
           name: d012_native-ios
           path: dist/d012_native-ios.ipa
           if-no-files-found: error

@@ -91,6 +91,7 @@ jobs:
         run: STRICT_EMENDATUS=1 bash scripts/build_linux.sh
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: 1
           name: linux
           path: dist/d012_native-linux.tar.gz
           if-no-files-found: error

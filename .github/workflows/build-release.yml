@@ -115,6 +115,7 @@ jobs:
         run: STRICT_EMENDATUS=1 bash scripts/build_linux.sh
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: 1
           name: linux
           path: dist/d012_native-linux.tar.gz
           if-no-files-found: error
@@ -193,6 +194,7 @@ jobs:
         run: STRICT_EMENDATUS=1 UNIVERSAL=1 bash scripts/build_macos.sh
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: 1
           name: macos
           path: dist/d012_native-macos.tar.gz
           if-no-files-found: error
@@ -267,6 +269,7 @@ jobs:
         run: bash scripts/build_android.sh
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: 1
           name: android
           path: dist/d012_native-android.apk
           if-no-files-found: error
