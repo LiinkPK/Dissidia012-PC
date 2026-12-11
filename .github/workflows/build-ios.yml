@@ -102,6 +102,7 @@ jobs:
           VERSION_NAME: ${{ env.TAG }}
         run: bash scripts/build_ios.sh
       - uses: actions/upload-artifact@v4
+        if: ${{ !inputs.attach }}  # attached builds go to the release, which uses no Actions storage
         with:
           retention-days: 1
           name: d012_native-ios

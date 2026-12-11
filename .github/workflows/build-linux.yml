@@ -90,6 +90,7 @@ jobs:
           GEN_OPT: ${{ inputs.desktop_opt || '2' }}
         run: STRICT_EMENDATUS=1 bash scripts/build_linux.sh
       - uses: actions/upload-artifact@v4
+        if: ${{ !inputs.attach }}  # attached builds go to the release, which uses no Actions storage
         with:
           retention-days: 1
           name: linux
