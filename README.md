@@ -58,9 +58,9 @@ The European release (`ULES01505`) is the main target. The North American releas
 
 # Controls
 
-**Open the menu:** press **Select + Start** together (or **Esc** on a keyboard).
+**Open the menu:** press **Select + Start** together or the **Xbox Guide** (or **Esc** on a keyboard).
 
-**Battle shortcuts:**
+**Shortcuts:**
 
 | Button | Action | PSP combination |
 |---|---|---|
@@ -71,8 +71,8 @@ The European release (`ULES01505`) is the main target. The North American releas
 | D-pad Up | Assist | L + Circle |
 | D-pad Down | BRV Assist | L + Square |
 | D-pad Left | Manual Summon | R + Circle |
-| D-pad Right (hold) | 4x game speed | — |
-| Select (hold on Android) | Taunt | — |
+| D-pad Right (hold) | 8x game speed | — |
+| Share | Screenshot | — |
 
 The right stick controls the camera.
 
