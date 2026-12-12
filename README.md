@@ -72,6 +72,7 @@ The European release (`ULES01505`) is the main target. The North American releas
 | D-pad Down | BRV Assist | L + Square |
 | D-pad Left | Manual Summon | R + Circle |
 | D-pad Right (hold) | 8x game speed | — |
+| Select | Taunt | — |
 | Share | Screenshot | — |
 
 The right stick controls the camera.
