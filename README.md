@@ -17,7 +17,7 @@
 
 > **Game files not included.** You need your own copy of the game (the ISO). Nothing copyrighted is in this repository.
 
-The European release (`ULES01505`) is the main target. The North American release (`ULUS10566`) is also supported. The Japanese release is not.
+The European release (`ULES01505`) is the main target. The North American release (`ULUS10566`) is also supported. The Japanese release is not, and the `PSN` versions don't work either.
 
 <hr>
 
