@@ -81,8 +81,8 @@ The right stick controls the camera.
 
 | | Desktop | Android |
 |---|---|---|
-| **GPU** | GTX 1050 Ti 4 GB / RX 470 4 GB | Adreno 618 / Mali-G76 or better |
-| **CPU** | Core i5-4460 / Ryzen 3 1200 | Snapdragon 730 / Dimensity 800 or better |
+| **GPU** | GTX 1050 Ti 4 GB / RX 470 4 GB | Adreno 618 / Mali-G76 |
+| **CPU** | Core i5-4460 / Ryzen 3 1200 | Snapdragon 730 / Dimensity 800 |
 | **RAM** | 8 GB | 4 GB |
 
 # Known issues
