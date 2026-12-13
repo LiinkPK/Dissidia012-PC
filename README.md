@@ -49,7 +49,7 @@ The European release (`ULES01505`) is the main target. The North American releas
 - **Resolution up to 6x,** with Performance mode and dynamic resolution for slower devices.
 - **Higher frame rates:** frame interpolation in the Video menu: 45, 60, 90, 120, or "Match display" to follow your screen's refresh rate (180 fps and beyond on a fast display).
 - **Emendatus Mod:** the community balance mod, a toggle in the Mods tab. It works with both the US and EUR discs and adds Aerith as a playable character.
-- **Online play** over the internet, across platforms (PC, Linux, macOS, Android) and across regions (US and EUR discs). No setup required.
+- **Online play** using rollback netcode over the internet, across platforms (PC, Linux, macOS, Android) and across regions (US and EUR discs). No setup required.
 - **Smoother on weak hardware:** the renderer follows PPSSPP's approach to memory bandwidth (Fast graphics is on by default).
 
 <img width="1280" height="720" alt="image" src="https://github.com/user-attachments/assets/22500b52-243c-4721-b6e4-59a77758481f" />
@@ -86,8 +86,9 @@ The right stick controls the camera.
 | **RAM** | 8 GB | 4 GB |
 
 # Known issues
-
-- First dialogue after `New Game` has it's background disabled.
+- Minor visual glitches.
+- Some UI elements not remastered yet.
+**Emendatus**
 - Frame bleeds when hovering on Aerith.
 - Playing Vanilla when adding features from `Emendatus` crashes the game.
 
