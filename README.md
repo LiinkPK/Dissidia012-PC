@@ -88,7 +88,7 @@ The right stick controls the camera.
 # Known issues
 - Minor visual glitches.
 - Some UI elements not remastered yet.
-**Emendatus**
+### Emendatus
 - Frame bleeds when hovering on Aerith.
 - Playing Vanilla when adding features from `Emendatus` crashes the game.
 
