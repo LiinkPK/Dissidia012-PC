@@ -89,7 +89,10 @@ jobs:
           bin="$app/Contents/MacOS/$(ls "$app/Contents/MacOS" | head -1)"
           sudo "./$bin" --root "$HOME/VulkanSDK/ci" --accept-licenses --default-answer --confirm-command install
           # Wherever the installer put it: the folder that holds lib/libMoltenVK.dylib is the SDK the script is told about.
-          moltenvk="$(find "$HOME/VulkanSDK/ci" -name libMoltenVK.dylib 2>/dev/null | head -1)"
+          # The SDK holds several copies of it (MoltenVK/dylib/..., the xcframework): the one the script needs is <sdk>/lib, in the macOS folder.
+          echo "libMoltenVK.dylib copies:"; find "$HOME/VulkanSDK/ci" -name libMoltenVK.dylib 2>/dev/null
+          moltenvk="$(find "$HOME/VulkanSDK/ci" -path '*/macOS/lib/libMoltenVK.dylib' 2>/dev/null | head -1)"
+          [ -n "$moltenvk" ] || moltenvk="$(find "$HOME/VulkanSDK/ci" -name libMoltenVK.dylib 2>/dev/null | head -1)"
           if [ -z "$moltenvk" ]; then
             echo "libMoltenVK.dylib not found after the install; what is there:"
             find "$HOME/VulkanSDK/ci" -maxdepth 3 | head -40
@@ -97,6 +100,7 @@ jobs:
           fi
           sdk="$(dirname "$(dirname "$moltenvk")")"
           echo "Vulkan SDK: $sdk"
+          for f in lib/libMoltenVK.dylib lib/libvulkan.1.dylib; do [ -f "$sdk/$f" ] || { echo "$sdk/$f is missing; what is in $sdk:"; ls "$sdk" "$sdk/lib" 2>&1 | head -40; exit 1; }; done
           echo "VULKAN_SDK=$sdk" >> "$GITHUB_ENV"
           ls "$sdk/lib" | head -20
       - name: Data pack (textures and cheats)
