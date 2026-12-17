@@ -83,7 +83,9 @@ jobs:
       - name: Vulkan SDK (loader and MoltenVK; the script looks in ~/VulkanSDK/*/macOS)
         run: |
           cd "$RUNNER_TEMP"
-          curl -fL --retry 3 -o vulkan-sdk.zip https://sdk.lunarg.com/sdk/download/latest/mac/vulkan-sdk.zip
+          # Pinned: the newest SDK (1.4.370.0) no longer has lib/libMoltenVK.dylib (it is only inside its demo apps), which this build copies.
+          VK_VER=1.4.313.1
+          curl -fL --retry 3 -o vulkan-sdk.zip "https://sdk.lunarg.com/sdk/download/$VK_VER/mac/vulkansdk-macos-$VK_VER.zip"
           unzip -q vulkan-sdk.zip
           app="$(ls -d *.app | head -1)"
           bin="$app/Contents/MacOS/$(ls "$app/Contents/MacOS" | head -1)"

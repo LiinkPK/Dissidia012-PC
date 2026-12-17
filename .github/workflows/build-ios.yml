@@ -76,15 +76,23 @@ jobs:
       - name: Vulkan SDK (its MoltenVK.xcframework has the iOS slice)
         run: |
           cd "$RUNNER_TEMP"
-          curl -fL --retry 3 -o vulkan-sdk.zip https://sdk.lunarg.com/sdk/download/latest/mac/vulkan-sdk.zip
+          # Pinned: the newest SDK (1.4.370.0) no longer has lib/libMoltenVK.dylib (it is only inside its demo apps), which this build copies.
+          VK_VER=1.4.313.1
+          curl -fL --retry 3 -o vulkan-sdk.zip "https://sdk.lunarg.com/sdk/download/$VK_VER/mac/vulkansdk-macos-$VK_VER.zip"
           unzip -q vulkan-sdk.zip
           app="$(ls -d *.app | head -1)"
           bin="$app/Contents/MacOS/$(ls "$app/Contents/MacOS" | head -1)"
           sudo "./$bin" --root "$HOME/VulkanSDK/ci" --accept-licenses --default-answer --confirm-command install
           xcf="$(find "$HOME/VulkanSDK/ci" -name MoltenVK.xcframework 2>/dev/null | head -1)"
           if [ -z "$xcf" ]; then echo "MoltenVK.xcframework not found"; find "$HOME/VulkanSDK/ci" -maxdepth 3 | head -40; exit 1; fi
-          sdk="$(ls -d "$HOME"/VulkanSDK/ci/macOS 2>/dev/null | head -1)"
-          echo "VULKAN_SDK=${sdk:-$(dirname "$(dirname "$xcf")")}" >> "$GITHUB_ENV"
+          # The SDK folder is the macOS one that holds the headers (the installer's layout is not always <root>/macOS).
+          echo "MoltenVK.xcframework copies:"; find "$HOME/VulkanSDK/ci" -name MoltenVK.xcframework 2>/dev/null
+          sdk="$(find "$HOME/VulkanSDK/ci" -path '*/macOS/include/vulkan/vulkan.h' 2>/dev/null | head -1 | sed 's|/include/vulkan/vulkan.h$||')"
+          [ -n "$sdk" ] || sdk="$(ls -d "$HOME"/VulkanSDK/ci/macOS 2>/dev/null | head -1)"
+          [ -n "$sdk" ] || sdk="$(dirname "$(dirname "$xcf")")"
+          [ -d "$sdk/include" ] || { echo "$sdk has no include folder; what is there:"; ls "$sdk" 2>&1 | head -40; exit 1; }
+          echo "Vulkan SDK: $sdk"
+          echo "VULKAN_SDK=$sdk" >> "$GITHUB_ENV"
       - name: HD texture pack (goes inside the app, so nobody has to import it)
         run: |
           curl -fL --retry 5 --retry-delay 5 -o "$RUNNER_TEMP/data.zip" "https://github.com/$RELEASES_REPO/releases/download/data-pack/data-mobile.zip"
