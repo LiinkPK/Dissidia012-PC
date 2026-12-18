@@ -62,7 +62,7 @@ The European release (`ULES01505`) is the main target. The North American releas
 
 **Open the menu:** press **Select + Start** together or the **Xbox Guide** (or **Esc** on a keyboard).
 
-**Shortcuts:**
+**Default Shortcut Mappings:**
 
 | Button | Action | PSP combination |
 |---|---|---|
