@@ -98,7 +98,7 @@ Found something else? Tell us on [Discord](https://discord.gg/W9rcyMJ7br) and at
 
 ## HD texture pack: terms of use
 
-The HD texture pack is the result of about four years of manual work. It began as a **texture pack for PPSSPP**, forked from [AkiraJkr](https://github.com/AkiraJkr/Dissidia-012-HD-Textures) and [Niosai](https://github.com/Niosa/D012FFRT), free for everyone to use on their own copy of the game, and it stays that way. It has **always** been under its repository's MIT licence until I had to delete to stop AI recomps from stealing it. The pack is no longer distributed: it is built into this port, and it is not available for download. Please don't send me requests for it. These terms apply to it:
+The HD texture pack is the result of about four years of manual work. It began as a **texture pack for PPSSPP**, forked from [AkiraJkr](https://github.com/AkiraJkr/Dissidia-012-HD-Textures) and [Niosai](https://github.com/Niosa/D012FFRT), free for everyone to use on their own copy of the game, and it stays that way. It has **always** been under its repository's MIT licence until I had to delete it to stop AI recomps from stealing it. These terms apply to it:
 
 - **Allowed:** using the pack for yourself, in PPSSPP or in this port, and changing it for your own use. This applies to people who already downloaded it while it was publicly available, and to everyone playing this port with the pack built in.
 - **Not allowed without my written permission:** redistributing the pack or any part of it, bundling it in another project (a port, recompilation, emulator build or mod pack), or using it in anything that takes donations, sponsorship or other income.
@@ -106,7 +106,7 @@ The HD texture pack is the result of about four years of manual work. It began a
 
 The pack contains artwork derived from Square Enix's game. I claim no rights over Square Enix's material, only over their own work in the upscaling and editing. This is a fan project, not affiliated with or endorsed by Square Enix.
 
-To ask for permission, contact me through this repository's Discord or GitHub.
+### The pack is no longer distributed: it is built into this port, and it is not available for download. Please don't send me requests for it.
 
 ## Source and license
 
