@@ -110,7 +110,7 @@ The pack contains artwork derived from Square Enix's game. I claim no rights ove
 
 ## Source and licence
 
-No commercial game executable or asset is included. PPSSPP source is used for **reference only**; no GPL code is copied into this repository. The port is MIT licenced, see [`LICENSE`](LICENSE).
+No commercial game executable or asset is included. PPSSPP source is used for **reference only**; no GPL code is copied into this repository. The port is MITNC-1.0 licenced, see [`LICENSE`](LICENSE).
 
 ## Special thanks to:
 
