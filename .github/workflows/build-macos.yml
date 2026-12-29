@@ -1,6 +1,3 @@
-# Copy of the workflow of the same name in the private source repository, for the PUBLIC repository (LiinkPK/Dissidia012-PC): every checkout
-# takes the private source LiinkPK/Dissidia012-PC-src with the secret SRC_TOKEN (a fine-grained token: Contents read-only on that one repository).
-# The log of a run here is public, so it shows file names and compiler messages of the source.
 # Builds the macOS package (universal, Intel and Apple Silicon, tar.gz) on GitHub's macOS machines with scripts/build_macos.sh.
 # Run it from the Actions tab: "Build macOS" -> "Run workflow". It is separate from "Build release" on purpose, so a macOS build can be
 # made and tried without a tag, a Linux or Android build or a release. The package is an artifact of the run (Artifacts, at the bottom
@@ -36,7 +33,7 @@ on:
         default: "2"
 
 permissions:
-  contents: write  # attaching the package to a release of this repository
+  contents: read
 
 env:
   RELEASES_REPO: LiinkPK/Dissidia012-PC  # the public repository: the data pack and the releases are there, the source is private
@@ -50,9 +47,6 @@ jobs:
     timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
-        with:
-          repository: LiinkPK/Dissidia012-PC-src  # the private source
-          token: ${{ secrets.SRC_TOKEN }}
       - name: rcheevos (RetroAchievements)
         run: |
           git clone -q --depth 1 --branch v12.5.0 https://github.com/RetroAchievements/rcheevos "$RUNNER_TEMP/rcheevos"
@@ -83,8 +77,8 @@ jobs:
       - name: Vulkan SDK (loader and MoltenVK; the script looks in ~/VulkanSDK/*/macOS)
         run: |
           cd "$RUNNER_TEMP"
-          # Pinned: the newest SDK (1.4.370.0) no longer has lib/libMoltenVK.dylib (it is only inside its demo apps), which this build copies.
-          VK_VER=1.4.313.1
+          # Pinned: the newest SDK (1.4.370.0) no longer has lib/libMoltenVK.dylib (it is only inside its demo apps), which this build copies. 1.4.313.1 was tried and its MoltenVK asks the system compiler for -std=metal3.2, which macOS 15.7 rejects (the app aborted at start): stay on a newer one.
+          VK_VER=1.4.350.1
           curl -fL --retry 3 -o vulkan-sdk.zip "https://sdk.lunarg.com/sdk/download/$VK_VER/mac/vulkansdk-macos-$VK_VER.zip"
           unzip -q vulkan-sdk.zip
           app="$(ls -d *.app | head -1)"
