@@ -77,8 +77,8 @@ jobs:
       - name: Vulkan SDK (loader and MoltenVK; the script looks in ~/VulkanSDK/*/macOS)
         run: |
           cd "$RUNNER_TEMP"
-          # Pinned: the newest SDK (1.4.370.0) no longer has lib/libMoltenVK.dylib (it is only inside its demo apps), which this build copies. 1.4.313.1 was tried and its MoltenVK asks the system compiler for -std=metal3.2, which macOS 15.7 rejects (the app aborted at start): stay on a newer one.
-          VK_VER=1.4.350.1
+          # Pinned: the newest SDK (1.4.370.0) no longer has lib/libMoltenVK.dylib (it is only inside its demo apps), which this build copies. 1.4.363.1 is the last one before it: the builds made with "latest" until 1.4.370.0 came out had no visual problems on Apple Silicon, the 1.4.313.1 pin did.
+          VK_VER=1.4.363.1
           curl -fL --retry 3 -o vulkan-sdk.zip "https://sdk.lunarg.com/sdk/download/$VK_VER/mac/vulkansdk-macos-$VK_VER.zip"
           unzip -q vulkan-sdk.zip
           app="$(ls -d *.app | head -1)"
@@ -99,6 +99,18 @@ jobs:
           for f in lib/libMoltenVK.dylib lib/libvulkan.1.dylib; do [ -f "$sdk/$f" ] || { echo "$sdk/$f is missing; what is in $sdk:"; ls "$sdk" "$sdk/lib" 2>&1 | head -40; exit 1; }; done
           echo "VULKAN_SDK=$sdk" >> "$GITHUB_ENV"
           ls "$sdk/lib" | head -20
+      - name: MoltenVK 1.2.9 (for Macs whose GPU compiler only knows Metal 2 or 3.0/3.1)
+        # MoltenVK 1.2.10 and later ask the system compiler for -std=metal3.2 on macOS 15; an old Intel GPU (HD Graphics 5000, "Metal 2")
+        # rejects it and the app aborts at start. 1.2.9 stops at Metal 3.1. The launcher uses it only on such a Mac. Not fatal if it is missing.
+        run: |
+          cd "$RUNNER_TEMP"
+          if curl -fL --retry 3 -o mvk129.tar https://github.com/KhronosGroup/MoltenVK/releases/download/v1.2.9/MoltenVK-macos.tar; then
+            mkdir mvk129 && tar -xf mvk129.tar -C mvk129
+            legacy="$(find mvk129 -path '*macOS/libMoltenVK.dylib' | head -1)"
+            if [ -n "$legacy" ]; then echo "MVK_LEGACY_DYLIB=$PWD/$legacy" >> "$GITHUB_ENV"; echo "legacy MoltenVK: $legacy"; lipo -info "$legacy" || true; else echo "no libMoltenVK.dylib in the 1.2.9 package"; fi
+          else
+            echo "MoltenVK 1.2.9 not downloaded: the package has no fallback for old GPUs"
+          fi
       - name: Data pack (textures and cheats)
         run: |
           df -h . | tail -1
