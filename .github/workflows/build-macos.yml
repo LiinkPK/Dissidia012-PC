@@ -1,3 +1,6 @@
+# Copy of the workflow of the same name in the private source repository, for the PUBLIC repository (LiinkPK/Dissidia012-PC): every checkout
+# takes the private source LiinkPK/Dissidia012-PC-src with the secret SRC_TOKEN (a fine-grained token: Contents read-only on that one repository).
+# The log of a run here is public, so it shows file names and compiler messages of the source.
 # Builds the macOS package (universal, Intel and Apple Silicon, tar.gz) on GitHub's macOS machines with scripts/build_macos.sh.
 # Run it from the Actions tab: "Build macOS" -> "Run workflow". It is separate from "Build release" on purpose, so a macOS build can be
 # made and tried without a tag, a Linux or Android build or a release. The package is an artifact of the run (Artifacts, at the bottom
@@ -33,7 +36,7 @@ on:
         default: "2"
 
 permissions:
-  contents: read
+  contents: write  # attaching the package to a release of this repository
 
 env:
   RELEASES_REPO: LiinkPK/Dissidia012-PC  # the public repository: the data pack and the releases are there, the source is private
@@ -47,6 +50,9 @@ jobs:
     timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
+        with:
+          repository: LiinkPK/Dissidia012-PC-src  # the private source
+          token: ${{ secrets.SRC_TOKEN }}
       - name: rcheevos (RetroAchievements)
         run: |
           git clone -q --depth 1 --branch v12.5.0 https://github.com/RetroAchievements/rcheevos "$RUNNER_TEMP/rcheevos"
